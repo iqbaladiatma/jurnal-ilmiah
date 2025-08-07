@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academica Renascentia - Portal Karya Ilmiah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,700;1,400&family=Merriweather:wght@300;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'EB Garamond', serif; background-color: #fdf6e3; color: #3a2e28; }
+        h1, h2, h3, .font-header { font-family: 'Merriweather', serif; font-weight: 700; letter-spacing: 1px; }
+        .renaissance-border { border: 8px solid transparent; border-image: url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cstyle%3E.s0%7Bfill:none;stroke:%23a08c5b;stroke-width:4;%7D%3C/style%3E%3Cpath class='s0' d='M0 0h100v100H0z'/%3E%3Cpath class='s0' d='M10 10h80v80H10z'/%3E%3Cpath class='s0' d='M20 50c0-16.5 13.5-30 30-30s30 13.5 30 30-13.5 30-30 30-30-13.5-30-30z'/%3E%3C/svg%3E") 20 stretch; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .ornate-divider { height: 2px; background: linear-gradient(to right, transparent, #a08c5b, transparent); border: 0; margin: 2rem 0; }
+        .btn-primary { background-color: #8B4513; color: #fdf6e3; font-family: 'Merriweather', serif; border: 2px solid #c5b358; transition: all 0.3s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .btn-primary:hover { background-color: #a0522d; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: #fdf6e3; } ::-webkit-scrollbar-thumb { background: #a08c5b; border-radius: 4px; } ::-webkit-scrollbar-thumb:hover { background: #8B4513; }
+        .paper-card { background-color: #fffaf0; border: 1px solid #ddd3b8; box-shadow: 3px 3px 8px rgba(0,0,0,0.1); }
+        .view { display: none; }
+        .view.active { display: block; }
+        .nav-link.active { color: #8B4513; font-weight: bold; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <header class="py-6 px-4 md:px-10 shadow-lg bg-opacity-80 bg-[#fdf6e3] sticky top-0 z-40">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-3xl text-[#8B4513] font-header cursor-pointer" onclick="location.hash='#home'">Academica Renascentia</h1>
+            <nav class="hidden md:flex items-center space-x-8 text-lg">
+                <a href="#home" class="hover:text-[#a0522d] transition-colors duration-300 nav-link">Beranda</a>
+                <a href="#browse" class="hover:text-[#a0522d] transition-colors duration-300 nav-link">Jelajahi</a>
+                <a href="#write" class="hover:text-[#a0522d] transition-colors duration-300 nav-link">Tulis Karya</a>
+                <a href="#admin" class="hover:text-[#a0522d] transition-colors duration-300 nav-link hidden" id="admin-nav-link">Panel Admin</a>
+            </nav>
+            <div id="auth-container">
+                <button id="auth-button" class="btn-primary px-6 py-2 rounded-md">Masuk / Daftar</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 md:p-10">
+        <!-- Tampilan Beranda -->
+        <div id="home-view" class="view">
+            <div class="text-center mb-12">
+                <h2 class="text-5xl mb-4 font-header">Gerbang Pengetahuan Abad Pencerahan</h2>
+                <p class="text-xl max-w-3xl mx-auto text-gray-700 italic">"Scientia potentia est" - Pengetahuan adalah kekuatan. Bagikan temuan Anda dengan dunia.</p>
+            </div>
+            <hr class="ornate-divider">
+            <h3 class="text-3xl text-center mb-8 font-header">Karya Terpilih</h3>
+            <div id="featured-articles" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Artikel unggulan akan dirender di sini oleh JS -->
+            </div>
+        </div>
+
+        <!-- Tampilan Jelajahi -->
+        <div id="browse-view" class="view">
+             <h2 class="text-4xl text-center mb-8 font-header">Jelajahi Seluruh Karya</h2>
+             <div class="max-w-3xl mx-auto mb-8">
+                <input type="text" id="search-bar" class="w-full p-3 bg-white border border-[#a08c5b] rounded-md focus:outline-none focus:ring-2 focus:ring-[#8B4513]" placeholder="Cari berdasarkan judul, penulis, atau tag...">
+             </div>
+             <div id="browse-articles" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Semua artikel akan dirender di sini oleh JS -->
+             </div>
+        </div>
+        
+        <!-- Tampilan Baca Artikel -->
+        <div id="read-view" class="view">
+            <!-- Konten artikel tunggal akan dirender di sini oleh JS -->
+        </div>
+
+        <!-- Tampilan Tulis Karya -->
+        <div id="write-view" class="view">
+            <div class="max-w-4xl mx-auto paper-card p-8 md:p-12 rounded-lg">
+                <h2 class="text-4xl text-center mb-2 font-header">Tuangkan Gagasan Anda</h2>
+                <p class="text-center text-gray-600 mb-8">Setiap karya besar dimulai dari satu kata.</p>
+                <form id="write-form">
+                    <div class="mb-6">
+                        <label for="title" class="block text-lg font-bold mb-2">Judul Karya</label>
+                        <input type="text" id="title" class="w-full p-3 bg-white border border-[#a08c5b] rounded-md" required placeholder="Contoh: Analisis Soneta Shakespeare">
+                    </div>
+                    <div class="mb-6">
+                        <label for="content" class="block text-lg font-bold mb-2">Isi Karya Ilmiah</label>
+                        <textarea id="content" rows="15" class="w-full p-3 bg-white border border-[#a08c5b] rounded-md" required placeholder="Tuliskan penelitian, analisis, dan kesimpulan Anda di sini..."></textarea>
+                    </div>
+                    <div class="mb-8">
+                        <label for="tags" class="block text-lg font-bold mb-2">Tag (pisahkan dengan koma)</label>
+                        <input type="text" id="tags" class="w-full p-3 bg-white border border-[#a08c5b] rounded-md" required placeholder="Contoh: Sastra, Puisi, Analisis">
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="btn-primary text-xl px-12 py-3 rounded-md">Kirim untuk Ditinjau</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tampilan Panel Admin -->
+        <div id="admin-view" class="view">
+            <h2 class="text-4xl text-center mb-8 font-header">Panel Moderasi Admin</h2>
+            <div class="max-w-5xl mx-auto paper-card p-8 rounded-lg">
+                <h3 class="text-2xl font-bold mb-6">Karya yang Menunggu Peninjauan</h3>
+                <div id="admin-submissions" class="space-y-4">
+                    <!-- Submisi akan dirender di sini oleh JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-20">
+        <hr class="ornate-divider">
+        <div class="container mx-auto text-center py-8">
+            <p>&copy; 2024 Academica Renascentia. Seluruh hak cipta dilindungi undang-undang.</p>
+            <p class="text-sm text-gray-600 mt-2">Setiap karya adalah milik intelektual penulisnya masing-masing.</p>
+        </div>
+    </footer>
+
+    <!-- Modal Pendaftaran/Masuk -->
+    <div id="auth-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50 hidden">
+        <div class="renaissance-border bg-[#fdf6e3] p-8 rounded-lg max-w-md w-full relative">
+            <button id="close-modal" class="absolute top-4 right-4 text-2xl font-bold text-[#3a2e28]">&times;</button>
+            <div id="login-form-container">
+                <h2 class="text-3xl text-center mb-6 font-header">Masuk Akun</h2>
+                <form id="login-form">
+                    <div class="mb-4">
+                        <label for="login-email" class="block text-lg mb-1">Alamat Surel</label>
+                        <input type="email" id="login-email" class="w-full p-2 bg-white border border-[#a08c5b] rounded-md" required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="login-password" class="block text-lg mb-1">Kata Sandi</label>
+                        <input type="password" id="login-password" class="w-full p-2 bg-white border border-[#a08c5b] rounded-md" required>
+                    </div>
+                    <button type="submit" class="btn-primary w-full py-3 rounded-md text-lg">Masuk</button>
+                    <p class="text-center mt-4">Belum punya akun? <a href="#" id="show-register" class="text-[#8B4513] font-bold">Daftar di sini</a></p>
+                </form>
+            </div>
+            <div id="register-form-container" class="hidden">
+                 <h2 class="text-3xl text-center mb-6 font-header">Buat Akun Baru</h2>
+                <form id="register-form">
+                    <div class="mb-4">
+                        <label for="register-name" class="block text-lg mb-1">Nama Lengkap</label>
+                        <input type="text" id="register-name" class="w-full p-2 bg-white border border-[#a08c5b] rounded-md" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="register-email" class="block text-lg mb-1">Alamat Surel</label>
+                        <input type="email" id="register-email" class="w-full p-2 bg-white border border-[#a08c5b] rounded-md" required>
+                    </div>
+                    <div class="mb-6">
+                        <label for="register-password" class="block text-lg mb-1">Kata Sandi</label>
+                        <input type="password" id="register-password" class="w-full p-2 bg-white border border-[#a08c5b] rounded-md" required>
+                    </div>
+                    <button type="submit" class="btn-primary w-full py-3 rounded-md text-lg">Daftar</button>
+                    <p class="text-center mt-4">Sudah punya akun? <a href="#" id="show-login" class="text-[#8B4513] font-bold">Masuk di sini</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal Notifikasi -->
+    <div id="notification-modal" class="fixed top-5 right-5 bg-green-600 text-white p-4 rounded-lg shadow-lg z-50 hidden transition-transform duration-500 translate-x-full">
+        <p id="notification-message"></p>
+    </div>
+
+<script type="module">
+    // ===================================================================================
+    // KONFIGURASI FIREBASE
+    // ===================================================================================
+    // 1. Impor fungsi yang Anda butuhkan dari SDK
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, getDoc, doc, query, where, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // 2. TEMPEL KONFIGURASI FIREBASE ANDA DI SINI
+    const firebaseConfig = {
+      apiKey: "API_KEY_ANDA",
+      authDomain: "NAMA_PROYEK_ANDA.firebaseapp.com",
+      projectId: "NAMA_PROYEK_ANDA",
+      storageBucket: "NAMA_PROYEK_ANDA.appspot.com",
+      messagingSenderId: "SENDER_ID_ANDA",
+      appId: "APP_ID_ANDA"
+    };
+
+    // 3. Inisialisasi Firebase
+    let app, auth, db;
+    try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+        console.log("Firebase berhasil diinisialisasi.");
+    } catch (e) {
+        console.error("Kesalahan inisialisasi Firebase. Pastikan Anda sudah mengisi firebaseConfig dengan benar.", e);
+        // We don't alert here anymore to allow the app to run with dummy data if firebase fails
+    }
+    // ===================================================================================
+
+    // --- DUMMY DATABASE (Akan digantikan oleh Firebase) ---
+    let dummyDb = {
+        users: [
+            { id: 'user1', name: 'Dr. Leonardo da Vinci', email: 'leo@renaissance.com', password: 'password123', role: 'author' },
+            { id: 'user2', name: 'Galileo Galilei', email: 'gali@pisa.com', password: 'password123', role: 'author' },
+            { id: 'admin1', name: 'Admin Medici', email: 'admin@medici.com', password: 'adminpass', role: 'admin' },
+        ],
+        articles: [
+            { id: 'article1', authorId: 'user1', authorName: 'Dr. Leonardo da Vinci', title: 'Studi Komparatif Arsitektur Gotik dan Renaisans', content: 'Ini adalah isi lengkap dari studi komparatif arsitektur. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed non risus. Suspendisse lectus tortor, dignissim sit amet, adipiscing nec, ultricies sed, dolor. Cras elementum ultrices diam. Maecenas ligula massa, varius a, semper congue, euismod non, mi.', tags: ['Arsitektur', 'Sejarah'], status: 'published', publishDate: '2024-01-15' },
+            { id: 'article2', authorId: 'user2', authorName: 'Galileo Galilei', title: 'Mekanika Benda Langit: Sebuah Tinjauan Heliosentris', content: 'Ini adalah isi lengkap dari tinjauan heliosentris. Proin ut quam. Duis non nunc. Donec nec justo eget felis facilisis fermentum. Aliquam porttitor mauris sit amet orci. Aenean dignissim pellentesque felis.', tags: ['Astronomi', 'Fisika'], status: 'published', publishDate: '2024-02-20' },
+            { id: 'article3', authorId: 'user1', authorName: 'Dr. Leonardo da Vinci', title: 'Pengaruh Filsafat Plato terhadap Seni Lukis Italia', content: 'Isi lengkap tentang pengaruh filsafat Plato. Morbi in sem quis dui placerat ornare. Pellentesque odio nisi, euismod in, pharetra a, ultricies in, diam. Sed arcu. Cras consequat.', tags: ['Filsafat', 'Seni'], status: 'published', publishDate: '2024-03-10' },
+            { id: 'article4', authorId: 'user2', authorName: 'Galileo Galilei', title: 'Prospek Energi Fusi Dingin di Abad 21', content: 'Ini adalah konten yang perlu diperiksa...', tags: ['Sains', 'Energi'], status: 'pending_review', publishDate: null },
+            { id: 'article5', authorId: 'user1', authorName: 'Dr. Leonardo da Vinci', title: 'Simbolisme Alkimia dalam Naskah Kuno', content: 'Konten tentang alkimia yang juga perlu diperiksa...', tags: ['Sejarah', 'Mistik'], status: 'pending_review', publishDate: null },
+        ]
+    };
+
+    // --- APPLICATION STATE ---
+    let state = { currentUser: null, currentView: '#home' };
+
+    // --- UI ELEMENTS ---
+    const views = document.querySelectorAll('.view');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const authContainer = document.getElementById('auth-container');
+    const adminNavLink = document.getElementById('admin-nav-link');
+
+    // --- RENDER FUNCTIONS ---
+    const createArticleCard = (article) => {
+        const tagsHTML = article.tags.map(tag => `<span class="bg-gray-200 text-gray-700 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded-full">${tag}</span>`).join('');
+        return `
+            <div class="paper-card rounded-lg p-6 flex flex-col transition-transform hover:scale-105 cursor-pointer" onclick="window.location.hash='#read/${article.id}'">
+                <h4 class="text-2xl font-bold mb-2 text-[#8B4513]">${article.title}</h4>
+                <p class="text-sm text-gray-500 mb-3">oleh ${article.authorName}</p>
+                <p class="text-gray-700 flex-grow">${article.content.substring(0, 100)}...</p>
+                <div class="mt-4">${tagsHTML}</div>
+            </div>
+        `;
+    };
+    
+    const renderSingleArticle = (article) => {
+        const readView = document.getElementById('read-view');
+        if (!article) {
+            readView.innerHTML = `<p class="text-center text-2xl">Artikel tidak ditemukan.</p>`;
+            return;
+        }
+        const tagsHTML = article.tags.map(tag => `<span class="bg-gray-200 text-gray-700 text-xs font-semibold mr-2 px-2.5 py-0.5 rounded-full">${tag}</span>`).join('');
+        readView.innerHTML = `
+            <div class="max-w-4xl mx-auto paper-card p-8 md:p-12 rounded-lg">
+                <button onclick="history.back()" class="btn-primary px-4 py-2 rounded-md mb-8">&larr; Kembali</button>
+                <h2 class="text-5xl font-header mb-4 text-[#8B4513]">${article.title}</h2>
+                <div class="flex items-center space-x-4 text-gray-600 mb-6">
+                    <span>Oleh: <strong>${article.authorName}</strong></span>
+                    <span>Dipublikasikan: ${article.publishDate || 'Belum dipublikasikan'}</span>
+                </div>
+                <div class="mb-8">${tagsHTML}</div>
+                <hr class="ornate-divider">
+                <div class="prose max-w-none text-lg leading-relaxed">${article.content.replace(/\n/g, '<br>')}</div>
+            </div>
+        `;
+    };
+
+    const renderArticles = async (filter = '') => {
+        const publishedArticles = dummyDb.articles.filter(a => a.status === 'published');
+        
+        const featuredContainer = document.getElementById('featured-articles');
+        if (featuredContainer) featuredContainer.innerHTML = publishedArticles.slice(0, 3).map(createArticleCard).join('');
+
+        const browseContainer = document.getElementById('browse-articles');
+        if(browseContainer) {
+            const searchTerm = filter.toLowerCase();
+            const filteredArticles = publishedArticles.filter(a => 
+                a.title.toLowerCase().includes(searchTerm) ||
+                a.authorName.toLowerCase().includes(searchTerm) ||
+                a.tags.some(tag => tag.toLowerCase().includes(searchTerm))
+            );
+            browseContainer.innerHTML = filteredArticles.map(createArticleCard).join('') || '<p class="col-span-3 text-center">Tidak ada karya yang ditemukan.</p>';
+        }
+    };
+
+    const renderAdminSubmissions = () => {
+        const pendingArticles = dummyDb.articles.filter(a => a.status === 'pending_review');
+        const adminContainer = document.getElementById('admin-submissions');
+        if (!adminContainer) return;
+        if (pendingArticles.length === 0) {
+            adminContainer.innerHTML = '<p class="text-center text-gray-600">Tidak ada karya yang menunggu peninjauan.</p>';
+            return;
+        }
+        adminContainer.innerHTML = pendingArticles.map(article => `
+            <div class="border border-gray-300 rounded-md p-4 flex flex-col md:flex-row justify-between items-start md:items-center" data-id="${article.id}">
+                <div>
+                    <p class="font-bold text-lg">"${article.title}"</p>
+                    <p class="text-sm text-gray-600">Oleh: ${article.authorName}</p>
+                    <p class="text-sm text-blue-600 mt-2 status-text">Status: Menunggu Tinjauan</p>
+                </div>
+                <div class="flex space-x-2 mt-4 md:mt-0">
+                    <button class="bg-blue-600 text-white px-4 py-1 rounded-md hover:bg-blue-700 ai-check-btn">Cek AI</button>
+                    <button class="bg-green-600 text-white px-4 py-1 rounded-md hover:bg-green-700 approve-btn">Setujui</button>
+                    <button class="bg-red-600 text-white px-4 py-1 rounded-md hover:bg-red-700 reject-btn">Tolak</button>
+                </div>
+            </div>
+        `).join('');
+    };
+    
+    const handleRouteChange = () => {
+        const hash = window.location.hash || '#home';
+        
+        if (hash.startsWith('#read/')) {
+            const articleId = hash.substring(6);
+            const article = dummyDb.articles.find(a => a.id === articleId);
+            renderSingleArticle(article);
+            state.currentView = '#read';
+        } else {
+            state.currentView = hash;
+        }
+        
+        // Protected routes
+        if ((state.currentView === '#write' || state.currentView === '#admin') && !state.currentUser) {
+            window.location.hash = '#home';
+            showNotification('Anda harus masuk untuk mengakses halaman ini.', 'error');
+            return;
+        }
+        if (state.currentView === '#admin' && (!state.currentUser || state.currentUser.role !== 'admin')) {
+            window.location.hash = '#home';
+            showNotification('Anda tidak memiliki akses ke halaman admin.', 'error');
+            return;
+        }
+        
+        const targetViewId = state.currentView.substring(1) + '-view';
+        views.forEach(view => view.classList.toggle('active', view.id === targetViewId));
+        navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === state.currentView));
+        
+        if (hash === '#home' || hash === '#browse') renderArticles();
+        if (hash === '#admin') renderAdminSubmissions();
+    };
+
+    const updateAuthUI = () => {
+        if (state.currentUser) {
+            authContainer.innerHTML = `
+                <div class="flex items-center space-x-4">
+                    <span class="text-lg">Selamat datang, ${state.currentUser.name.split(' ')[0]}!</span>
+                    <button id="logout-button" class="btn-primary px-6 py-2 rounded-md">Keluar</button>
+                </div>
+            `;
+            document.getElementById('logout-button').addEventListener('click', handleLogout);
+            adminNavLink.classList.toggle('hidden', state.currentUser.role !== 'admin');
+        } else {
+            authContainer.innerHTML = `<button id="auth-button" class="btn-primary px-6 py-2 rounded-md">Masuk / Daftar</button>`;
+            document.getElementById('auth-button').addEventListener('click', () => document.getElementById('auth-modal').classList.remove('hidden'));
+            adminNavLink.classList.add('hidden');
+        }
+    };
+
+    const handleLogin = (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+        const user = dummyDb.users.find(u => u.email === email && u.password === password);
+        
+        if (user) {
+            state.currentUser = user;
+            document.getElementById('auth-modal').classList.add('hidden');
+            showNotification(`Berhasil masuk sebagai ${user.name}.`);
+            updateAuthUI();
+            handleRouteChange();
+        } else {
+            showNotification('Email atau kata sandi salah.', 'error');
+        }
+    };
+
+    const handleRegister = (e) => {
+        e.preventDefault();
+        const name = document.getElementById('register-name').value;
+        const email = document.getElementById('register-email').value;
+        const password = document.getElementById('register-password').value;
+
+        if (dummyDb.users.some(u => u.email === email)) {
+            showNotification('Email sudah terdaftar.', 'error');
+            return;
+        }
+        const newUser = { id: `user${dummyDb.users.length + 1}`, name, email, password, role: 'author' };
+        dummyDb.users.push(newUser);
+        
+        state.currentUser = newUser;
+        document.getElementById('auth-modal').classList.add('hidden');
+        showNotification('Pendaftaran berhasil! Anda sekarang sudah masuk.');
+        updateAuthUI();
+        handleRouteChange();
+    };
+
+    const handleLogout = () => {
+        state.currentUser = null;
+        showNotification('Anda telah keluar.');
+        updateAuthUI();
+        window.location.hash = '#home';
+        handleRouteChange();
+    };
+
+    const showNotification = (message, type = 'success') => {
+        const modal = document.getElementById('notification-modal');
+        const messageP = document.getElementById('notification-message');
+        
+        messageP.textContent = message;
+        modal.className = `fixed top-5 right-5 text-white p-4 rounded-lg shadow-lg z-50 transition-transform duration-500`;
+        modal.classList.add(type === 'success' ? 'bg-green-600' : 'bg-red-600');
+        modal.classList.remove('hidden', 'translate-x-full');
+        
+        setTimeout(() => {
+            modal.classList.add('translate-x-full');
+            setTimeout(() => modal.classList.add('hidden'), 500);
+        }, 3000);
+    };
+    
+    // --- EVENT LISTENERS ---
+    const addEventListeners = () => {
+        window.addEventListener('hashchange', handleRouteChange);
+        document.getElementById('login-form').addEventListener('submit', handleLogin);
+        document.getElementById('register-form').addEventListener('submit', handleRegister);
+        
+        document.getElementById('write-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!state.currentUser) {
+                showNotification('Anda harus masuk untuk mengirim karya.', 'error');
+                return;
+            }
+            const newArticle = {
+                id: `article${dummyDb.articles.length + 1}`,
+                authorId: state.currentUser.id,
+                authorName: state.currentUser.name,
+                title: document.getElementById('title').value,
+                content: document.getElementById('content').value,
+                tags: document.getElementById('tags').value.split(',').map(tag => tag.trim()),
+                status: 'pending_review',
+                publishDate: null
+            };
+            dummyDb.articles.push(newArticle);
+            document.getElementById('write-form').reset();
+            showNotification('Karya Anda telah dikirim untuk ditinjau.');
+            window.location.hash = '#home';
+        });
+
+        document.getElementById('admin-submissions').addEventListener('click', (e) => {
+            const button = e.target;
+            const card = button.closest('[data-id]');
+            if (!card) return;
+            const articleId = card.dataset.id;
+            const article = dummyDb.articles.find(a => a.id === articleId);
+            if (!article) return;
+
+            if (button.classList.contains('approve-btn')) {
+                article.status = 'published';
+                article.publishDate = new Date().toISOString().split('T')[0];
+                showNotification(`"${article.title}" telah disetujui.`);
+                renderAdminSubmissions();
+            } else if (button.classList.contains('reject-btn')) {
+                article.status = 'rejected';
+                showNotification(`"${article.title}" telah ditolak.`, 'error');
+                card.remove();
+            } else if (button.classList.contains('ai-check-btn')) {
+                const statusText = card.querySelector('.status-text');
+                statusText.textContent = 'Status: Sedang memeriksa AI...';
+                setTimeout(() => {
+                    const isAI = Math.random() < 0.3;
+                    statusText.textContent = isAI ? 'Status: Terdeteksi AI!' : 'Status: Lolos Pengecekan';
+                    statusText.className = `text-sm mt-2 status-text ${isAI ? 'text-red-700' : 'text-green-700'}`;
+                }, 2000);
+            }
+        });
+
+        document.getElementById('search-bar').addEventListener('input', (e) => renderArticles(e.target.value));
+
+        const authModal = document.getElementById('auth-modal');
+        document.getElementById('show-register').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('login-form-container').classList.add('hidden');
+            document.getElementById('register-form-container').classList.remove('hidden');
+        });
+        document.getElementById('show-login').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('register-form-container').classList.add('hidden');
+            document.getElementById('login-form-container').classList.remove('hidden');
+        });
+        document.getElementById('close-modal').addEventListener('click', () => authModal.classList.add('hidden'));
+        authModal.addEventListener('click', (e) => { if (e.target === authModal) authModal.classList.add('hidden'); });
+    };
+
+    // --- INITIALIZATION ---
+    const init = () => {
+        addEventListeners();
+        updateAuthUI();
+        handleRouteChange();
+    };
+
+    init();
+</script>
+
+</body>
+</html>
